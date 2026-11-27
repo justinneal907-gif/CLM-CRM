@@ -2492,19 +2492,23 @@ function parseBodyCm(value){
 }
 function heightFromCm(cm,units){
   if(!Number.isFinite(cm))return'';
-  if(units==='metric')return cleanMeasurementNumber(cm,1)+' cm';
-  const totalInches=Math.round(cm/2.54),feet=Math.floor(totalInches/12),inches=totalInches-feet*12;
-  return feet+"'" + inches + '"';
+  if(units==='metric')return Math.round(cm)+' cm';
+  // metric -> imperial height: round UP to the next whole inch
+  const totalIn=Math.ceil(Number((cm/2.54).toFixed(6))),feet=Math.floor(totalIn/12),inches=totalIn-feet*12;
+  return feet+"\u2019"+inches+"\u2019\u2019";
 }
 function bodyFromCm(cm,units){
   if(!Number.isFinite(cm))return'';
-  return units==='metric'?cleanMeasurementNumber(cm,1)+' cm':Math.round(cm/2.54)+'"';
+  // imperial -> metric: nearest cm; metric -> imperial: round DOWN to whole inch
+  return units==='metric'?Math.round(cm)+' cm':Math.floor(Number((cm/2.54).toFixed(6)))+"\u2019\u2019";
 }
+function measurementIsMetric(value){return /cm\b/i.test(value)||/^\s*\d{3}(?:\.\d+)?\s*$/.test(value)}
 function measurementStatsForUnits(s,units='imperial'){
   units=normalizeMeasurementUnits(units);
   return String(s||'').split('|').map(part=>{
     const i=part.indexOf(':');if(i<=0)return part.trim();
     const label=part.slice(0,i).trim(),value=part.slice(i+1).trim(),key=label.toLowerCase();
+    if((key==='height'||['bust','waist','hip','hips','chest','inseam'].includes(key))&&(measurementIsMetric(value)===(units==='metric')))return part.trim();
     if(key==='height'){const cm=parseHeightCm(value);return cm?label+': '+heightFromCm(cm,units):part.trim()}
     if(['bust','waist','hip','hips','chest','inseam'].includes(key)){const cm=parseBodyCm(value);return cm?label+': '+bodyFromCm(cm,units):part.trim()}
     return part.trim();
@@ -3805,7 +3809,7 @@ function livePackageModelBlock(m){
     ?ANHELINA_CANONICAL_STATS_2026_09_25
     :((activeRecord?.modelStats||working?.modelStats||{})[m.id]||m.stats||m.measurements||'');
   const modelLink=draftModelLinkForModel(m);
-  return `<div data-clm-model-id="${esc(m.id)}" style="color:#000;font-size:13px;margin:0 0 24px"><div style="line-height:1.65"><b>${esc(m.name)}</b>${includeStats&&forcedStats?' | '+formatStats(forcedStats):''}</div>${includeSources&&modelLink?`<div><a href="${esc(modelLink)}" target="_blank">${esc(m.profileLabel||'Portfolio')}</a></div>`:''}${modelDraftExtraHtml(m)}${includePhotos?modelDraftPhotosHtml(m):''}</div>`;
+  return `<div data-clm-model-id="${esc(m.id)}" style="color:#000;font-size:13px;margin:0 0 24px"><div style="line-height:1.65"><b>${esc(m.name)}</b>${includeStats&&forcedStats?' | '+formatStats(forcedStats,normalizeMeasurementUnits($('#measurementUnits')?.value)):''}</div>${includeSources&&modelLink?`<div><a href="${esc(modelLink)}" target="_blank">${esc(m.profileLabel||'Portfolio')}</a></div>`:''}${modelDraftExtraHtml(m)}${includePhotos?modelDraftPhotosHtml(m):''}</div>`;
 }
 
 /* END LIVE PACKAGE MODEL PHOTO SYNC */
