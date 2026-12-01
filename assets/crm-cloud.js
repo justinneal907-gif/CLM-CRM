@@ -369,6 +369,8 @@
       document.body.appendChild(box);
     }
     if(!user){
+      // Sign-in popup removed: when signed out, show nothing (sync stays active for signed-in browsers).
+      box.remove();return;
       box.innerHTML=`<details${lastError?' open':''}><summary style="cursor:pointer;font-weight:700">☁ Cloud saving is off</summary>
         <form id="clmCloudForm" style="margin-top:8px;display:grid;gap:6px">
         <input id="clmCloudEmail" type="email" placeholder="Work email" autocomplete="username" required style="padding:7px;border:1px solid #cfd6d1;border-radius:7px">
