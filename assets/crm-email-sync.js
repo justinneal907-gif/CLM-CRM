@@ -332,14 +332,6 @@
     const originalLoad=loadDraft;
     loadDraft=function(id){
       const d=(db?.drafts||[]).find(x=>x.id===id);
-      const matches=submissionMatchesForDraft(d);
-      if(d&&matches.length){
-        const latest=matches.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0]||{};
-        const label=d.brandProject||d.company||d.subject||'This package';
-        const detail=[latest.date,latest.email||latest.recipient].filter(Boolean).join(' · ');
-        const okay=window.confirm(label+' has already been submitted'+(detail?' ('+detail+')':'')+'.\n\nOpen the package anyway?');
-        if(!okay)return;
-      }
       originalLoad(id);
       setTimeout(renderSubmittedWarning,0);
     };
