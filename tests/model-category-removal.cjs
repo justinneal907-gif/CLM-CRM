@@ -27,7 +27,7 @@ assert.match(run('cleanHtml'),/Thank you, Justin/);
 assert.equal(ctx.document.querySelector('.draft-category-control'),null);
 assert.ok(ctx.document.querySelector('.draft-position-control select'));
 assert.ok(ctx.document.querySelector('button[title="Move up"]'));
-assert.ok(ctx.document.querySelector('.draft-photo-choice'));
+assert.ok(!ctx.document.querySelector('.draft-photo-choice'));assert.ok(ctx.document.querySelector('input[data-clm-folder="model"]'));
 const before=run('JSON.stringify(db)');run('removeModelCategoryLabels(db)');assert.equal(run('JSON.stringify(db)'),before);
 assert.ok(!run('generateInitialEmailHtml()').includes('data-clm-category-'));
 assert.ok(!run('sanitizeEditableEmailHtml(oldHtml)').includes('data-clm-category-'));
