@@ -92,7 +92,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function ensureDialog(){
   if(dialog)return dialog;
   const style=document.createElement('style');
-  style.textContent='#clmFolderGalleryDialog{width:min(940px,96vw);max-height:92vh;border:1px solid #d8d8d8;border-radius:10px;padding:16px;overflow:auto}#clmFolderGalleryDialog::backdrop{background:rgba(0,0,0,.4)}.clm-fg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}.clm-fg-card{border:2px solid #ddd;border-radius:8px;padding:4px;cursor:pointer;background:#fff;text-align:left}.clm-fg-card.on{border-color:#111;background:#f2f2f2}.clm-fg-card img{display:block;width:100%;height:150px;object-fit:cover;border-radius:5px;background:#eee}.clm-fg-card span{display:block;font-size:11px;margin-top:4px;word-break:break-all}.clm-fg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}';
+  style.textContent='#clmFolderGalleryDialog{width:min(940px,96vw);max-height:92vh;border:1px solid #d8d8d8;border-radius:10px;padding:16px;overflow:auto}#clmFolderGalleryDialog::backdrop{background:rgba(0,0,0,.4)}.clm-fg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}.clm-fg-card{border:2px solid #ddd;border-radius:8px;padding:4px;cursor:pointer;background:#fff;text-align:left}.clm-fg-card.on{border-color:#111;background:#f2f2f2}.clm-fg-card img{display:block;width:100%;height:150px;object-fit:cover;border-radius:5px;background:#eee}.clm-fg-card span{display:block;font-size:11px;margin-top:4px;word-break:break-all}.clm-fg-bar{position:sticky;top:0;z-index:2;background:#fff;margin:-16px -16px 0;padding:16px 16px 10px;border-bottom:1px solid #e5e5e5}.clm-fg-bar h3{margin:0 0 8px}.clm-fg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}';
   document.head.appendChild(style);
   dialog=document.createElement('dialog');dialog.id='clmFolderGalleryDialog';
   dialog.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]});
@@ -159,10 +159,9 @@ function showChooser(ctx,folders,matches){
   const suggested=matches.map(x=>x.name);
   const rest=folders.filter(f=>!suggested.includes(f));
   const opt=f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>';
-  d.innerHTML='<h3 style="margin-top:0">Which folder is '+esc(model?model.name:'this model')+'?</h3><p class="muted">'+(matches.length>1?'More than one folder looks right. Pick the one you want; the CRM will remember it.':'No folder matched this name exactly. Pick it from the list; the CRM will remember it.')+'</p><select id="clmFgSelect" style="width:100%;max-width:420px">'+(suggested.length?'<optgroup label="Likely matches">'+suggested.map(opt).join('')+'</optgroup>':'')+'<optgroup label="All folders">'+rest.map(opt).join('')+'</optgroup></select><div class="clm-fg-row"><button class="btn primary" type="button" id="clmFgUse">Open folder</button><button class="btn" type="button" id="clmFgChange">Change Model Photo Gallery folder</button><button class="btn" type="button" id="clmFgNative">Browse files instead</button><button class="btn" type="button" id="clmFgCancel">Cancel</button></div>';
+  d.innerHTML='<h3 style="margin-top:0">Which folder is '+esc(model?model.name:'this model')+'?</h3><p class="muted">'+(matches.length>1?'More than one folder looks right. Pick the one you want; the CRM will remember it.':'No folder matched this name exactly. Pick it from the list; the CRM will remember it.')+'</p><select id="clmFgSelect" style="width:100%;max-width:420px">'+(suggested.length?'<optgroup label="Likely matches">'+suggested.map(opt).join('')+'</optgroup>':'')+'<optgroup label="All folders">'+rest.map(opt).join('')+'</optgroup></select><div class="clm-fg-row"><button class="btn primary" type="button" id="clmFgUse">Open folder</button><button class="btn" type="button" id="clmFgChange">Change Model Photo Gallery folder</button><button class="btn" type="button" id="clmFgCancel">Cancel</button></div>';
   d.querySelector('#clmFgUse').onclick=()=>{const f=d.querySelector('#clmFgSelect').value;if(!f)return;if(model)writeChoice(model.id,f);showPhotos(ctx,folders,matches,f)};
   d.querySelector('#clmFgChange').onclick=()=>connectFolder(ctx);
-  d.querySelector('#clmFgNative').onclick=()=>nativeBrowse(ctx);
   d.querySelector('#clmFgCancel').onclick=closeDialog;
 }
 
@@ -174,7 +173,7 @@ async function showPhotos(ctx,folders,matches,folderName){
   catch(err){d.innerHTML='<p>Could not read "'+esc(folderName)+'" ('+esc(err.message||err)+').</p><div class="clm-fg-row"><button class="btn" type="button" id="clmFgOther">Choose another folder</button></div>';d.querySelector('#clmFgOther').onclick=()=>showChooser(ctx,folders,matches);return}
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
   const selected=new Set();
-  d.innerHTML='<h3 style="margin-top:0">'+esc(model?model.name:'Photos')+'<span class="muted" style="font-weight:400;font-size:13px"> · folder: '+esc(folderName)+' · '+photos.length+' photo'+(photos.length===1?'':'s')+'</span></h3><div class="clm-fg-row"><button class="btn" type="button" id="clmFgAll"'+(ctx.multiple?'':' hidden')+'>Select all</button><button class="btn" type="button" id="clmFgNone"'+(ctx.multiple?'':' hidden')+'>Clear</button><button class="btn" type="button" id="clmFgOther">Wrong folder?</button><span id="clmFgCount" class="muted"></span></div><div class="clm-fg-grid" id="clmFgGrid"></div><div class="clm-fg-row"><button class="btn primary" type="button" id="clmFgUse" disabled>Use selected photos</button><button class="btn" type="button" id="clmFgNative">Browse files instead</button><button class="btn" type="button" id="clmFgCancel">Cancel</button></div><div id="clmFgMsg" class="muted tiny" style="margin-top:8px"></div>';
+  d.innerHTML='<div class="clm-fg-bar"><h3>'+esc(model?model.name:'Photos')+'<span class="muted" style="font-weight:400;font-size:13px"> · folder: '+esc(folderName)+' · '+photos.length+' photo'+(photos.length===1?'':'s')+'</span></h3><div class="clm-fg-row" style="margin-top:0"><button class="btn primary" type="button" id="clmFgUse" disabled>Use selected photos</button><button class="btn" type="button" id="clmFgNone"'+(ctx.multiple?'':' hidden')+'>Clear</button><button class="btn" type="button" id="clmFgOther">Wrong folder?</button><button class="btn" type="button" id="clmFgCancel">Cancel</button><span id="clmFgCount" class="muted"></span></div><div id="clmFgMsg" class="muted tiny" style="margin-top:6px"></div></div><div class="clm-fg-grid" id="clmFgGrid"></div>';
   const grid=d.querySelector('#clmFgGrid'),count=d.querySelector('#clmFgCount'),use=d.querySelector('#clmFgUse');
   const refresh=()=>{count.textContent=selected.size?selected.size+' selected':'';use.disabled=!selected.size;use.textContent=selected.size?'Use '+selected.size+' selected photo'+(selected.size===1?'':'s'):'Use selected photos';grid.querySelectorAll('.clm-fg-card').forEach(c=>c.classList.toggle('on',selected.has(Number(c.dataset.i))))};
   if(!photos.length)grid.innerHTML='<p class="muted">No photos found in this folder.</p>';
@@ -187,10 +186,8 @@ async function showPhotos(ctx,folders,matches,folderName){
     card.onclick=()=>{if(ctx.multiple){selected.has(i)?selected.delete(i):selected.add(i)}else{selected.clear();selected.add(i)}refresh()};
     grid.appendChild(card);
   });
-  d.querySelector('#clmFgAll').onclick=()=>{photos.forEach((_,i)=>selected.add(i));refresh()};
   d.querySelector('#clmFgNone').onclick=()=>{selected.clear();refresh()};
   d.querySelector('#clmFgOther').onclick=()=>showChooser(ctx,folders,matches);
-  d.querySelector('#clmFgNative').onclick=()=>nativeBrowse(ctx);
   d.querySelector('#clmFgCancel').onclick=closeDialog;
   use.onclick=async()=>{
     try{
