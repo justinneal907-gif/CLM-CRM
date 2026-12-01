@@ -53,15 +53,10 @@ function page(){
  const before=q.run('db.drafts.length'),legacy=q.run("JSON.stringify(db.drafts.find(d=>d.id==='legacy'))");
  q.ctx.recoveryFile={text:async()=>JSON.stringify({format:'clm-recovered-sent-packages-v1',drafts:[{id:'recovered-sent-test',gmailMessageId:'sent-test',subject:'Recovered custom title',previewHtml:'<p>Original sent text</p>',sentAt:'2026-10-16T17:00:00Z'}]})};
  await q.run('importRecoveredPackages(recoveryFile)');await q.run('importRecoveredPackages(recoveryFile)');assert.equal(q.run('db.drafts.length'),before+1);assert.equal(q.run("JSON.stringify(db.drafts.find(d=>d.id==='legacy'))"),legacy);assert.equal(q.run('JSON.stringify(db.photoLibrary)'),gallery);
- // Custom subjects recover exact CID image bytes; non-package personal mail is ignored.
- let sync=fs.readFileSync('assets/crm-email-sync.js','utf8');sync=sync.replace('window.clmSyncSentMail=()=>syncSentMailNow(true);','window.testSent={recoverMissingSentPackage,reconcileSentMessage,gmailListSent};window.clmSyncSentMail=()=>syncSentMailNow(true);');vm.runInContext(sync,q.ctx);
- q.ctx.sent={id:'custom-sent',internalDate:'1792185853000',payload:{headers:[{name:'Subject',value:'Rituel de Fille Shoot Submission'},{name:'To',value:'new@example.com'}],parts:[{mimeType:'text/html',body:{data:Buffer.from('<p>Exact sent text</p><a href="https://www.chezlesmannequins.com/women/model">Portfolio</a><img src="cid:photo-original">').toString('base64url')}},{mimeType:'image/png',filename:'original.png',headers:[{name:'Content-ID',value:'<photo-original>'}],body:{data:Buffer.from('original image bytes').toString('base64url')}}]}};
- await q.run("window.testSent.recoverMissingSentPackage(sent,'token')");assert.equal(q.run('window.testSent.reconcileSentMessage(sent)'),true);
- assert.match(q.run("db.drafts.find(d=>d.gmailMessageId==='custom-sent').previewHtml"),/data:image\/png;base64,/);
- assert.equal(q.run("db.drafts.find(d=>d.gmailMessageId==='custom-sent').sentImageManifest[0].originalFilename"),'original.png');
- const count=q.run('db.drafts.length');await q.run("window.testSent.recoverMissingSentPackage(sent,'token')");assert.equal(q.run('db.drafts.length'),count);
+ // Sent-mail sync must never create packages from sent Gmail messages (internal emails duplicated packages).
+ let sync=fs.readFileSync('assets/crm-email-sync.js','utf8');assert.ok(!/recoverMissingSentPackage|recovered-sent-/.test(sync));
  // Explicit cloud acceptance must not reapply an older local journal version.
  const accepted=await q.run('idbReadWorkspace()');accepted._cloudAcceptedAt=Date.now()+10;accepted.drafts.find(d=>d.id===saved.id).previewHtml='<p>Accepted cloud text</p>';q.ctx.accepted=accepted;
  await q.run('idbWriteWorkspace(accepted)');assert.equal((await q.run('idbReadWorkspace()')).drafts.find(d=>d.id===saved.id).previewHtml,'<p>Accepted cloud text</p>');
- q.dom.window.close();console.log('PASS: real IndexedDB save/reload, stale-tab protection, autosave fields, timestamps, honest failure, blocked Gmail on failure, additive recovery, custom-subject sent photos and cloud-copy acceptance.');
+ q.dom.window.close();console.log('PASS: real IndexedDB save/reload, stale-tab protection, autosave fields, timestamps, honest failure, blocked Gmail on failure, additive recovery, no sent-mail package creation and cloud-copy acceptance.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -151,42 +151,6 @@
     const out=[];const walk=p=>{out.push(p);for(const child of p.parts||[])walk(child)};walk(message.payload||{});return out;
   }
   function decodeSentText(data){return new TextDecoder().decode(Uint8Array.from(atob(String(data||'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))}
-  async function recoverMissingSentPackage(meta,token){
-    const subject=header(meta,'Subject'),to=header(meta,'To');
-    if(/^\s*(re|fwd):/i.test(subject))return;
-    if((db.drafts||[]).some(d=>d.gmailMessageId===meta.id))return;
-    const existing=findDraftForMessage(subject,to,meta.id);
-    if(existing&&!existing.gmailMessageId)return;
-    const parts=sentMimeParts(meta),htmlPart=parts.find(p=>p.mimeType==='text/html'&&p.body?.data);
-    if(!htmlPart)return;
-    const html=decodeSentText(htmlPart.body.data),template=document.createElement('template');template.innerHTML=html;
-    const canonical=url=>{try{const u=new URL(url);return u.hostname.replace(/^www\./,'')+decodeURIComponent(u.pathname).replace(/\/$/,'').toLowerCase()}catch{return ''}};
-    const links=new Set([...template.content.querySelectorAll('a[href]')].map(a=>canonical(a.getAttribute('href'))).filter(x=>x.startsWith('chezlesmannequins.com/')));
-    const models=(db.models||[]).filter(m=>[m.profileUrl,m.profile].some(url=>url&&links.has(canonical(url))));
-    if(!models.length)return; // Personal messages without roster portfolio links are not packages.
-    const manifest=[];
-    for(const img of template.content.querySelectorAll('img')){
-      const src=img.getAttribute('src')||'';if(!src.startsWith('cid:'))continue;
-      const cid=src.slice(4),part=parts.find(p=>(p.headers||[]).some(h=>h.name.toLowerCase()==='content-id'&&h.value.replace(/[<>]/g,'')===cid));
-      if(!part||!/^image\//.test(part.mimeType||''))throw new Error('A sent package photo could not be recovered. The message will be retried.');
-      let data=part.body?.data;
-      if(!data&&part.body?.attachmentId){
-        const url='https://gmail.googleapis.com/gmail/v1/users/me/messages/'+encodeURIComponent(meta.id)+'/attachments/'+encodeURIComponent(part.body.attachmentId);
-        const options={headers:{Authorization:'Bearer '+token}};
-        const response=window.CLMGmailThrottle?.fetch?await window.CLMGmailThrottle.fetch(url,options,{retryRateLimit:true,maxRetries:2}):await fetch(url,options);
-        if(!response.ok)throw new Error('Could not recover a sent photo. Reconnect Work Gmail and sync again.');
-        data=(await response.json()).data;
-      }
-      if(!data)throw new Error('Sent photo bytes are missing. Recovery will retry.');
-      img.setAttribute('src','data:'+part.mimeType+';base64,'+data.replace(/-/g,'+').replace(/_/g,'/'));
-      manifest.push({contentId:cid,originalFilename:part.filename||''});
-    }
-    template.content.querySelectorAll('script,iframe,object,embed,form').forEach(el=>el.remove());
-    template.content.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^(src|href)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name)}));
-    const sentAt=new Date(Number(meta.internalDate)).toISOString();
-    const recovered={id:'recovered-sent-'+meta.id,subject,packageName:subject,brandProject:subject,purpose:'submission',recipientEmail:to,date:nyDateFromMs(meta.internalDate),sentAt,submittedAt:sentAt,submittedDate:nyDateFromMs(meta.internalDate),gmailMessageId:meta.id,gmailThreadId:meta.threadId,submissionStatus:'Submitted',models:models.map(m=>m.name),modelIds:models.map(m=>m.id),previewHtml:template.innerHTML,html:'',sentImageManifest:manifest,includePhotos:true,includeStats:true,includeSources:true,source:'Recovered exact Work Gmail sent copy',recoveryStoredAt:new Date().toISOString()};
-    db.drafts.push(typeof recoveredPackageModelBlocks==='function'?recoveredPackageModelBlocks(recovered):recovered);meta.clmRecoveredPackage=true;
-  }
   function findDraftForMessage(subject,to,messageId){
     const exactByMessage=messageId?(db?.drafts||[]).find(d=>d.gmailMessageId===messageId):null;
     if(exactByMessage)return exactByMessage;
@@ -334,7 +298,6 @@
         if(known.has(item.id)&&existingMessageIds.has(item.id))continue;
         const meta=await gmailMessageMeta(token,item.id);
         checked++;
-        await recoverMissingSentPackage(meta,token);
         if(reconcileSentMessage(meta))updates++;
         known.add(item.id);
       }
