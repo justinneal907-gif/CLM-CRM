@@ -3342,6 +3342,12 @@ async function saveDraft(render=true){
   return true;
 }
 
+// The Save/Update draft button also does what Refresh preview does. Ctrl+S does
+// not, so the cursor stays put while typing in the preview.
+async function saveDraftAndRefreshPreview(){
+  refreshEmailPreview();
+  if(await saveDraft())setStatus('Draft saved and preview refreshed.');
+}
 function deleteDraft(id){db.packageDeletionTimes={...(db.packageDeletionTimes||{}),[id]:Date.now()};db.drafts=db.drafts.filter(x=>x.id!==id);if(db.activeDraftId===id)db.activeDraftId='';save()}
 
 function castingContactParts(value){
@@ -6748,7 +6754,7 @@ $('#copyRecipientBtn').onclick=async()=>{
   try{await navigator.clipboard.writeText(email);setStatus('Recipient email copied.');}
   catch(err){setStatus('Could not copy the recipient email.');}
 };
-$('#copyEmailBtn').onclick=copyFormattedPreview;$('#copySubjectBtn').onclick=async()=>{await navigator.clipboard.writeText($('#emailSubject').value);setStatus('Subject copied.')};$('#saveDraftBtn').onclick=saveDraft;$('#recordSubmissionBtn').onclick=recordSubmission;
+$('#copyEmailBtn').onclick=copyFormattedPreview;$('#copySubjectBtn').onclick=async()=>{await navigator.clipboard.writeText($('#emailSubject').value);setStatus('Subject copied.')};$('#saveDraftBtn').onclick=saveDraftAndRefreshPreview;$('#recordSubmissionBtn').onclick=recordSubmission;
 $('#exportBtn').onclick=exportAll;$('#exportDataBtn').onclick=exportAll;$('#exportRosterBtn').onclick=exportRoster;$('#importDataInput').onchange=e=>e.target.files[0]&&importAll(e.target.files[0]);$('#resetWorkspaceBtn').onclick=resetWorkspace;$('#refreshBtn').onclick=async()=>{if($('#emailPreview')?.dataset.manualRefreshInitialized==='1')storeDraftPreview(currentEmailPreviewHtml(),false);persistWorkspaceSafe(true);await idbWriteQueue;db=await loadWorkspaceIndexedDB();selected=[...(db.selected||[])];hydrateDraft();renderAll()};$('#addBtn').onclick=()=>openRecordModal('tasks');$('#recordSave').onclick=saveRecord;$('#recordCancel').onclick=()=>{modalEditId=null;$('#recordDialog').close()};
 // Brand Intelligence remains available in the package builder.
 </script>
