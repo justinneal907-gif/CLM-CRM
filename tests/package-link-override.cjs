@@ -40,9 +40,10 @@ for(const variant of ['general','bridal','miami']){
   run(`db.drafts=[];db.activeDraftId='';db.draft={id:variant==='miami'?'miami_fashion_week_2026_test':'test',outreachFormat:variant==='bridal'?'bridal-unseen-20261007':'',purpose:'submission'};selected=[];
   document.getElementById('emailPurpose').value='submission';document.getElementById('emailLink').value=custom;document.getElementById('emailBrand').value='Test';`);
   const generated=run('generateInitialEmailHtml()');
-  assert.ok(generated.includes('CUSTOM'),variant);
+  // Bridal and Miami copy no longer adds a roster line, so only the general lead carries the link.
+  assert.equal(generated.includes('CUSTOM'),variant==='general',variant);
   assert.ok(!generated.includes(old),variant);
   run(`document.getElementById('emailLink').value='';`);
   assert.ok(!run('generateInitialEmailHtml()').includes('canva.'),variant+' clear');
 }
-console.log('PASS: package field updates saved and visible CTA links; reload/copy preserve URLs; model/reference links, photos and signature stay intact; clear/re-entry and all generated formats work.');
+console.log('PASS: package field updates saved and visible CTA links; reload/copy preserve URLs; model/reference links, photos and signature stay intact; clear/re-entry and generated formats add no roster lines.');
