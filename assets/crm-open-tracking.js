@@ -808,7 +808,6 @@
       if(typeof renderAll==='function')renderAll();
       renderTrackerStatus();
       if(typeof setStatus==='function')setStatus('Tracked email sent successfully. The CRM will check for open signals while it is open.');
-      try{window.alert('Tracked email sent successfully to '+to+'.')}catch(err){}
       if(typeof window.clmSyncSentMail==='function')setTimeout(function(){window.clmSyncSentMail()},1500);
       setTimeout(function(){checkOpens(false,true)},45000);
     }catch(err){
@@ -1010,10 +1009,8 @@
           const message=err&&err.message?err.message:String(err);
           if(err&&err.clmSendUncertain){
             if(typeof setStatus==='function')setStatus('Gmail did not confirm the send. Check Sent Mail before retrying.');
-            try{window.alert('Gmail did not confirm whether this message sent. Check Work Gmail Sent Mail before retrying.\n\n'+message);}catch(alertErr){}
           }else{
             if(typeof setStatus==='function')setStatus('Tracked send failed before sending: '+message);
-            try{window.alert('Tracked send failed before Gmail sent the message.\n\n'+message);}catch(alertErr){}
           }
           renderTrackerStatus();
         }).finally(function(){
@@ -1039,7 +1036,7 @@
         }
         enableOpenNotifications().catch(function(err){
           console.error('Notification setup failed',err);
-          try{window.alert(err&&err.message?err.message:String(err));}catch(alertErr){}
+          if(typeof setStatus==='function')setStatus(err&&err.message?err.message:String(err));
         });
       });
     }
@@ -1100,10 +1097,8 @@
       const message=err&&err.message?err.message:String(err);
       if(err&&err.clmSendUncertain){
         if(typeof setStatus==='function')setStatus('Gmail did not confirm the send. Check Sent Mail before retrying.');
-        try{window.alert('Gmail did not confirm whether this message sent. Check Work Gmail Sent Mail before retrying.\n\n'+message);}catch(alertErr){}
       }else{
         if(typeof setStatus==='function')setStatus('Tracked send failed before sending: '+message);
-        try{window.alert('Tracked send failed before Gmail sent the message.\n\n'+message);}catch(alertErr){}
       }
       renderTrackerStatus();
       throw err;

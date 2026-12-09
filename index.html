@@ -2443,12 +2443,11 @@ function insertModelTextLink(index){
   const field=$('#modelTextBody'+index);if(!field||!modelTextEditor?.options[index])return;
   const start=field.selectionStart,end=field.selectionEnd;
   const selected=field.value.slice(start,end);
-  const label=selected||prompt('Text to make clickable:','');if(!label)return;
-  const raw=prompt('Paste the media URL (https://):','');if(raw===null)return;
-  const url=modelTextLinkUrl(raw);if(!url)return alert('Enter a full http:// or https:// media URL.');
-  const safeLabel=label.replace(/[\\\[\]]/g,'\\$&');
-  const link='['+safeLabel+']('+url.replace(/\(/g,'%28').replace(/\)/g,'%29')+')';
+  const label=(selected||'link text').replace(/[\\\[\]]/g,'\\$&');
+  const placeholder='https://';
+  const link='['+label+']('+placeholder+')';
   field.setRangeText(link,start,end,'end');
+  const urlStart=start+link.length-placeholder.length-1;field.focus();field.setSelectionRange(urlStart,urlStart+placeholder.length);
   modelTextEditor.options[index].text=field.value;
   updateModelTextLinkPreview(index);field.focus();
 }
@@ -2462,7 +2461,7 @@ function renderModelTextEditor(){
 }
 async function saveModelTexts(){
   const m=db.models.find(x=>x.id===modelTextEditor?.id);if(!m)return;
-  if(modelTextEditor.options.some(o=>!o.label.trim()||!o.text.trim()))return alert('Give each option a name and text, or remove empty options.');
+  if(modelTextEditor.options.some(o=>!o.label.trim()||!o.text.trim())){let e=$('#modelTextError');if(!e){e=document.createElement('div');e.id='modelTextError';e.setAttribute('role','alert');e.style.cssText='color:#a22c25;margin:8px 0';$('#modelModal').appendChild(e)}e.textContent='Give each option a name and text, or remove empty options.';return}
   const next=structuredClone(modelTextEditor.options);
   // Removing a reusable option clears it in packages that selected that option.
   for(const d of [db.draft,...(db.drafts||[])])for(const map of [d?.modelExtras,d?.userOverrides?.modelExtras]){
@@ -3683,7 +3682,7 @@ function renderToday(){const open=db.tasks.filter(t=>String(t.status||'Open').to
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 function exportAll(){download('justin-agency-crm-upgraded-copy.json',JSON.stringify(db,null,2),'application/json')}
 function exportRoster(){const rows=[['Name','Location','Division','Main Niche','Secondary Niche','Hair','Eyes','Availability','Status From','Status To','Hold / Booking Project','Measurements','Profile URL','Photo URL','Active Board'],...db.models.map(m=>[m.name,m.location,m.division,m.niche||'',m.secondaryNiche||'',m.hair||'',m.eyes||'',m.availabilityStatus||'Unknown',m.statusFrom||'',m.statusTo||'',m.holdProject||'',m.stats||m.measurements,m.profile||m.profileUrl,getPhoto(m),m.activeBoard!==false])];download('chez-les-mannequins-global-roster.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
-async function importAll(file){try{let data=JSON.parse(await file.text());if(data&&data.state)data=migrateLegacy(data.state);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid CRM backup');db=applyRecovered(data);selected=[...(db.selected||[])];save();alert('CRM backup imported.')}catch(e){console.error(e);alert('Could not import that JSON file.')}}
+async function importAll(file){try{let data=JSON.parse(await file.text());if(data&&data.state)data=migrateLegacy(data.state);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid CRM backup');db=applyRecovered(data);selected=[...(db.selected||[])];save();setStatus('CRM backup imported.')}catch(e){console.error(e);setStatus('Could not import that JSON file.')}}
 async function resetWorkspace(){if(!confirm('Reset contacts, submissions, bookings, tasks, drafts, selected models, and custom photos in this copy? The seeded roster remains.'))return;await idbWriteWorkspaceAtKey({},MAIN_GALLERY_ADDITIONS_KEY);db=structuredClone(seed);selected=[];save()}
 function renderAll(){if(maintenanceSweep())persistWorkspaceSafe(false);renderStats();if(active==='today'){renderToday();return}if(active==='models'){setupFilters();renderModels();return}if(['contacts','submissions','bookings','tasks'].includes(active)){renderTables();return}if(active==='email'){setupFilters();renderContactOptions();renderDrafts();if(packagePreviewPaused){const preview=$('#emailPreview');if(preview){preview.replaceChildren();preview.textContent='Open a saved package to load its full preview.';preview.dataset.manualRefreshInitialized='';}return;}renderEmail();return}}
 function captureDraft(){db.draft={...(db.draft||{}),eventName:$('#emailEvent').value.trim(),purpose:$('#emailPurpose').value,contactId:$('#emailContact').value,contactName:$('#emailContactName').value,company:$('#emailCompany').value,recipientEmail:$('#emailRecipient').value,brandProject:$('#emailBrand').value,packageLink:$('#emailLink').value,brief:$('#emailContext')?.value??db.draft?.brief??'',notes:$('#emailPrivateNotes')?.value??db.draft?.notes??'',castingBriefRaw:$('#castingBriefRaw')?.value||db.draft?.castingBriefRaw||'',parsedBrief:db.draft?.parsedBrief||null,subject:$('#emailSubject').value,includeStats:$('#includeStats').checked,measurementUnits:normalizeMeasurementUnits($('#measurementUnits')?.value),includePhotos:$('#includePhotos').checked,includeSources:$('#includeSources').checked,modelIds:[...selected]}}
@@ -6788,7 +6787,7 @@ $('#exportBtn').onclick=exportAll;$('#exportDataBtn').onclick=exportAll;$('#expo
       setRuntimeStatus('Loading Gmail sync and open-tracking tools…');
       await loadScript('clm-gmail-throttle-runtime','assets/crm-gmail-throttle.js?v=20260929-timeout-20260925-1','__clmGmailThrottleLoaded');
       await loadScript('clm-email-sync-runtime','assets/crm-email-sync.js?v=20261201-no-open-confirm','__clmEmailSyncLoaded');
-      await loadScript('clm-open-tracking-runtime','assets/crm-open-tracking.js?v=20261016-await-save-1','__clmOpenTrackingLoaded');
+      await loadScript('clm-open-tracking-runtime','assets/crm-open-tracking.js?v=20261209-no-alerts','__clmOpenTrackingLoaded');
       await loadScript('clm-response-time-runtime','assets/crm-response-time.js?v=20260925-2','__clmResponseTimeLoaded');
       await loadScript('clm-model-responses-runtime','assets/crm-model-responses.js?v=20260925-2','__clmModelResponsesLoaded');
       await loadScript('clm-model-signals-core','assets/model-signals-core.js?v=20260923-1','CLMModelSignals');
