@@ -3,6 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<script id="clm-work-profile-lock">
+/* Work-profile lock. The CRM only loads in a Chrome profile that has been marked as the work profile.
+   Any other browser or profile sees a wrong-browser screen and none of the app code runs.
+   To mark a profile once, open the CRM with ?unlock-work-profile=1 in that profile. */
+(function(){
+var KEY='clm.workProfile.v1',UNLOCK='unlock-work-profile';
+try{
+var q=new URLSearchParams(location.search);
+if(q.has(UNLOCK)){localStorage.setItem(KEY,'1');q.delete(UNLOCK);var rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);}
+if(localStorage.getItem(KEY)==='1')return;
+}catch(err){return;}
+window.__clmWrongBrowser=true;
+try{var csp=document.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="script-src 'none'";document.head.appendChild(csp);}catch(err){}
+document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wrong browser</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#17241d;color:#fff;font:16px/1.5 Arial,Helvetica,sans-serif"><div style="max-width:440px;padding:32px;text-align:center"><div style="font-weight:800;letter-spacing:.08em;margin-bottom:14px">JN AGENCY DESK</div><h1 style="font-size:22px;margin:0 0 12px">Wrong browser</h1><p style="margin:0;opacity:.85">This CRM is locked to the Chez Les Mannequins work Chrome profile. You are in a different browser or profile, so nothing was loaded here. Open the CRM from your work Chrome profile.</p></div></body>';
+window.stop();
+})();
+</script>
 <title>Justin · Agency CRM — Upgraded Copy</title>
 <style>
 :root{--bg:#f5f4ef;--panel:#fff;--ink:#171b18;--muted:#68706a;--line:#d9ded9;--accent:#214a37;--soft:#edf3ef;--danger:#8a2c2c}
