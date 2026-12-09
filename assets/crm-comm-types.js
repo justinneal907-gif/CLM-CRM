@@ -127,7 +127,6 @@ function build(win,doc,anchor){
   $('commApplyBtn').addEventListener('click',async()=>{
     const r=render(typeId(),inputs(),overrides());
     const s=state(),f=fields(r);
-    if(doc.getElementById('emailPreview')?.dataset.manualRefreshInitialized==='1'&&!win.confirm('Replace the current email text with the '+r.label+' template? Model photos stay selected.'))return;
     $('emailPurpose').value=r.purpose;$('emailSubject').value=r.subject;
     const active=s.activeDraftId?(s.drafts||[]).find(d=>d.id===s.activeDraftId):null;
     for(const target of [s.draft=s.draft||{},active].filter(Boolean)){
