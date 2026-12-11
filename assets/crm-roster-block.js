@@ -6,7 +6,7 @@
 const DIVISIONS=[
   ['Standard','qotixws4g0xzcy2'],
   ['Commercial','roe42u4m15ykmz1'],
-  ['Mature','wcqk69xohlz0j7i'],
+  ['Classic','wcqk69xohlz0j7i'],
   ['Alternative','6dkl45q4x83m1ou'],
   ['New Faces','wnblda107s1pdj1'],
   ['Celebrity','no4za3cv5ew9fng']

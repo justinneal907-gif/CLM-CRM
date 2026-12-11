@@ -378,7 +378,7 @@ dialog::backdrop{background:#000a}
 <script src="assets/data/campaign-casting-drafts-20261009.js?v=20261009-campaign-casting-1"></script>
 <script src="assets/data/casting-director-packages-20261012.js?v=20261012-directors-1"></script>
 <script src="assets/data/casting-director-brand-matches-20261012.js?v=20261012-brand-model-matches-2"></script>
-<script src="assets/crm-roster-block.js?v=20261204-1"></script>
+<script src="assets/crm-roster-block.js?v=20261211-1"></script>
 <script src="assets/crm-media-store.js?v=20261016-private-cloud"></script>
 <script src="assets/crm-thumbnails.js?v=20261019-1"></script>
 <script src="assets/crm-bridal-materials.js?v=20261005-photo-persistence-2"></script>
@@ -4510,7 +4510,7 @@ function stripModelCategoryLabels(html){
   // Preserve the links while removing only their generated category wording.
   t.content.querySelectorAll('[data-clm-comm-footer] div').forEach(el=>{
     const text=el.firstChild;
-    if(text?.nodeType===3&&/^View our (Standard|Mature|Alternative|Commercial|New Faces|Celebrity) models\s*$/.test(text.nodeValue))text.nodeValue='View more models ';
+    if(text?.nodeType===3&&/^View our (Standard|Classic|Mature|Alternative|Commercial|New Faces|Celebrity) models\s*$/.test(text.nodeValue))text.nodeValue='View more models ';
   });
   return t.innerHTML;
 }
