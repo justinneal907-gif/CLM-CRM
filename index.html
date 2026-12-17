@@ -2002,6 +2002,19 @@ function restoreMainGalleryState(data,snapshot){
   }
   return data;
 }
+/* A saved workspace keeps its own model list, so a new roster entry is added once. */
+function addMarceloProfile20261217(data){
+  const marker='marceloProfile20261217';
+  if(data.recovery?.[marker])return data;
+  const entry=seed.models.find(m=>m.id==='draft-men-marcelo');
+  if(!entry)return data;
+  const models=Array.isArray(data.models)?data.models:[];
+  const present=models.some(m=>m.id===entry.id||String(m.name||'').trim().toLowerCase()==='marcelo');
+  data.models=present?models:[...models,{...structuredClone(entry),availabilityStatus:'Unknown',availabilityNotes:'',statusFrom:'',statusTo:'',holdProject:'',focusRoster:false}];
+  data.recovery={...(data.recovery||{}),[marker]:1};
+  return data;
+}
+
 /* Drafts, research imports, startup recovery and package edits may read gallery media,
    but may never change the main model gallery. */
 function applyRecovered(incoming){
@@ -2012,7 +2025,7 @@ function applyRecovered(incoming){
     // The IndexedDB read already provides an independent workspace object.
     // Cloning it again doubles peak memory, particularly for legacy inline photos.
     const saved=incoming;
-    return {...seed,...saved,settings:{...seed.settings,...saved.settings},draft:saved.draft||structuredClone(seed.draft),activeDraftId:saved.activeDraftId||'',selected:saved.selected||saved.draft?.modelIds||[]};
+    return addMarceloProfile20261217({...seed,...saved,settings:{...seed.settings,...saved.settings},draft:saved.draft||structuredClone(seed.draft),activeDraftId:saved.activeDraftId||'',selected:saved.selected||saved.draft?.modelIds||[]});
   }
   const gallerySnapshot=captureMainGalleryState(incoming);
   const saved=incoming?structuredClone(incoming):null;
