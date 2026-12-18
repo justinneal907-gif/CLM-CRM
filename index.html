@@ -373,7 +373,7 @@ dialog::backdrop{background:#000a}
 <dialog id="recordDialog"><div class="modal"><h2 id="recordModalTitle"></h2><form id="recordForm"></form><div class="actions"><button class="btn primary" id="recordSave" type="button">Save</button><button class="btn" id="recordCancel" type="button">Cancel</button></div></div></dialog>
 <script src="assets/models/sophia-extra-photo-1.js"></script>
 <script src="assets/models/sophia-extra-photo-2.js"></script>
-<script src="assets/data/core-roster.js?v=20261217-marcelo-1"></script>
+<script src="assets/data/core-roster.js?v=20261218-gaia-1"></script>
 <script src="assets/data/modelscom-opportunity-drafts-20261009.js?v=20261009-live-gallery-4"></script>
 <script src="assets/data/campaign-casting-drafts-20261009.js?v=20261009-campaign-casting-1"></script>
 <script src="assets/data/casting-director-packages-20261012.js?v=20261012-directors-1"></script>
@@ -2015,6 +2015,19 @@ function addMarceloProfile20261217(data){
   return data;
 }
 
+/* A saved workspace keeps its own model list, so a new roster entry is added once. */
+function addGaiaProfile20261218(data){
+  const marker='gaiaProfile20261218';
+  if(data.recovery?.[marker])return data;
+  const entry=seed.models.find(m=>m.id==='user-women-gaia');
+  if(!entry)return data;
+  const models=Array.isArray(data.models)?data.models:[];
+  const present=models.some(m=>m.id===entry.id||String(m.name||'').trim().toLowerCase()==='gaia');
+  data.models=present?models:[...models,{...structuredClone(entry),availabilityStatus:'Unknown',availabilityNotes:'',statusFrom:'',statusTo:'',holdProject:'',focusRoster:false}];
+  data.recovery={...(data.recovery||{}),[marker]:1};
+  return data;
+}
+
 /* Drafts, research imports, startup recovery and package edits may read gallery media,
    but may never change the main model gallery. */
 function applyRecovered(incoming){
@@ -2025,7 +2038,7 @@ function applyRecovered(incoming){
     // The IndexedDB read already provides an independent workspace object.
     // Cloning it again doubles peak memory, particularly for legacy inline photos.
     const saved=incoming;
-    return addMarceloProfile20261217({...seed,...saved,settings:{...seed.settings,...saved.settings},draft:saved.draft||structuredClone(seed.draft),activeDraftId:saved.activeDraftId||'',selected:saved.selected||saved.draft?.modelIds||[]});
+    return addGaiaProfile20261218(addMarceloProfile20261217({...seed,...saved,settings:{...seed.settings,...saved.settings},draft:saved.draft||structuredClone(seed.draft),activeDraftId:saved.activeDraftId||'',selected:saved.selected||saved.draft?.modelIds||[]}));
   }
   const gallerySnapshot=captureMainGalleryState(incoming);
   const saved=incoming?structuredClone(incoming):null;

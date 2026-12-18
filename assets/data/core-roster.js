@@ -13,3 +13,6 @@ window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"punnett-productions-jonah-punnett
 window.CLM_CORE_ROSTER.NICHE_MAP["Jonah Punnett"]="Luxury / Runway";
 
 window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"user-artist-quartz","name":"Quartz","location":"","division":"Artist","measurements":"Height: 5’9’’ | Chest: 32’’ | Waist: 28’’ | Hip: 35’’ | Shoe: 9","profileUrl":"","photoUrl":"","photoFilename":"","source":"User supplied profile image","sourceDate":"2026-11-19","activeBoard":true});
+
+// User supplied roster addition, 2026-12-18.
+window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"user-women-gaia","name":"Gaia","location":"Florence, Italy","division":"Women","measurements":"Height: 178cm | Bust: 83cm | Waist: 62cm | Hip: 88cm | Shoe: 41EU","profileUrl":"","photoUrl":"","photoFilename":"","source":"User-provided measurements","sourceDate":"2026-12-18","activeBoard":true,"notes":"Added to CRM December 18, 2026 at user request. Age 25. Photos, hair color and eye color not provided."});
