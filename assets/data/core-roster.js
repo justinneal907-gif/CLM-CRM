@@ -16,3 +16,6 @@ window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"user-artist-quartz","name":"Quart
 
 // User supplied roster addition, 2026-12-18.
 window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"user-women-gaia","name":"Gaia","location":"Florence, Italy","division":"Women","measurements":"Height: 178cm | Bust: 83cm | Waist: 62cm | Hip: 88cm | Shoe: 41EU","profileUrl":"","photoUrl":"","photoFilename":"","source":"User-provided measurements","sourceDate":"2026-12-18","activeBoard":true,"notes":"Added to CRM December 18, 2026 at user request. Age 25. Photos, hair color and eye color not provided."});
+
+// User supplied roster addition, 2026-12-18. Measurements copied from Justice Harper.
+window.CLM_CORE_ROSTER.BASE_ROSTER.push({"id":"user-men-brian","name":"Brian","location":"","division":"Men","measurements":"Height: 6’2’’ | Chest: 35’’ | Waist: 32’’ | Hip: 33’’","profileUrl":"","photoUrl":"","photoFilename":"","source":"User-provided measurements","sourceDate":"2026-12-18","activeBoard":true,"notes":"Added to CRM December 18, 2026 at user request. Height, chest, waist and hip copied from Justice Harper. No other measurements, market or photos provided."});
